@@ -52,7 +52,7 @@ menu). Order: by label in the given order, newest change first within a label.
 | `cards` | `[]` | Cards hosted in the menu, for example Mushroom via auto-entities. |
 | `badges` | `[]` | Badges shown in the toolbar next to the bell. |
 | `content_info` | `name` | Chip text: `name`, `state` or `none`. |
-| `show_empty` | `false` | `true` shows "keine Alerts" when nothing is on. |
+| `show_empty` | `false` | `true` shows "no alerts" when nothing is on. |
 | `chip_style` | `mushroom` | `mushroom` or `list` for the old full-width rows. |
 | `tap_action` | `toggle` | `toggle`, `more-info` or `none`. |
 | `justify_content` | `right` | Position in the toolbar. |

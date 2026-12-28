@@ -24,6 +24,16 @@ const THEME_VARS = [
   "--divider-color",
 ];
 
+function isGerman(hass) {
+  return String(hass?.locale?.language || hass?.language || "").startsWith("de");
+}
+
+function editorHint(hass) {
+  return isGerman(hass)
+    ? "Nur diese Ansicht, und nur solange die Karte hier liegt. Für alle Ansichten den Schlüssel header_cards in der Raw-Config nutzen."
+    : "This view only, and only while the card is here. For all views, use the header_cards key in the raw config.";
+}
+
 function listOf(value, fallback) {
   if (Array.isArray(value)) return value.map((item) => String(item).trim()).filter(Boolean);
   if (typeof value === "string" && value.trim()) {
@@ -1114,7 +1124,7 @@ class HeaderCardsController {
     if (!chips.length) {
       if (!config.show_empty) return;
       const empty = document.createElement("span");
-      empty.textContent = "keine Alerts";
+      empty.textContent = isGerman(hass) ? "keine Alerts" : "no alerts";
       empty.style.cssText = "opacity:.6;font-size:13px;padding:0 8px;";
       node.appendChild(empty);
       return;
@@ -1497,18 +1507,25 @@ class HeaderCardsCard extends HTMLElement {
 }
 
 class HeaderCardsEditor extends HTMLElement {
+  set hass(hass) {
+    this._hass = hass;
+    const hint = this.querySelector("#hint");
+    if (hint) hint.textContent = editorHint(hass);
+  }
+
   setConfig(config) {
     this._config = config || {};
     const labels = listOf(this._config.labels, ["alert", "override"]).join(", ");
     this.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:12px;padding:8px 0">
-        <p style="margin:0;opacity:.7;font-size:13px">Nur diese Ansicht, und nur solange die Karte hier liegt. Für alle Ansichten den Schlüssel header_cards in der Raw-Config nutzen.</p>
+        <p id="hint" style="margin:0;opacity:.7;font-size:13px"></p>
         <label style="display:flex;flex-direction:column;gap:4px;font-size:14px">
           Labels
           <input id="labels" style="padding:8px;font:inherit">
         </label>
       </div>
     `;
+    this.querySelector("#hint").textContent = editorHint(this._hass);
     const input = this.querySelector("#labels");
     input.value = labels;
     input.addEventListener("change", () => {
@@ -1540,7 +1557,7 @@ if (!window.customCards.some((card) => card.type === "header-cards")) {
   window.customCards.push({
     type: "header-cards",
     name: "Header Cards",
-    description: "Chips rechts im Header, auf jeder Ansicht",
+    description: "Chips on the right of the header, on every view",
     preview: false,
   });
 }
