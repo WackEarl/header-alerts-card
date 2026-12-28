@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- The interface texts are English by default. The empty-list text and the
+  editor hint are shown in German when the Home Assistant language is German.
+  The card picker description is English only.
+
 ## [1.0.4] – 2026-12-09
 
 ### Changed

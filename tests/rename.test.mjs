@@ -117,6 +117,24 @@ test("nested self card is recognised under both types and not hosted", async () 
   await page.close();
 });
 
+test("empty text and editor hint follow the Home Assistant language", async () => {
+  const { page } = await loadCard();
+  const result = await page.evaluate(() => {
+    const run = (hass) => {
+      const node = document.createElement("div");
+      HeaderCardsController.prototype.paintLabels(node, { show_empty: true }, [], hass);
+      const editor = document.createElement("header-cards-editor");
+      editor.setConfig({});
+      editor.hass = hass;
+      return [node.textContent, editor.querySelector("#hint").textContent.split(",")[0]];
+    };
+    return { en: run({ language: "en" }), de: run({ locale: { language: "de-AT" } }) };
+  });
+  assert.deepEqual(result.en, ["no alerts", "This view only"]);
+  assert.deepEqual(result.de, ["keine Alerts", "Nur diese Ansicht"]);
+  await page.close();
+});
+
 test("hacs.json points to the shipped file", () => {
   const hacs = JSON.parse(fs.readFileSync(path.join(root, "hacs.json"), "utf8"));
   assert.equal(hacs.filename, CARD_FILE);
